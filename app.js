@@ -4,7 +4,7 @@
 const TYPES = ['plat', 'entrée', 'apéro', 'dessert', 'petit-déj', 'goûter', 'boisson', 'sauce', 'autre'];
 const TYPE_ICON = { plat: '🍲', 'entrée': '🥗', 'apéro': '🧀', dessert: '🍰', 'petit-déj': '🥞', 'goûter': '🍪', boisson: '🥤', sauce: '🫙', autre: '🍽️' };
 const MAX_MISSING = 2;
-const APP_VERSION = 10;
+const APP_VERSION = 11;
 
 const $ = (s) => document.querySelector(s);
 let recipes = [];
@@ -560,6 +560,11 @@ document.querySelectorAll('dialog').forEach((d) => {
 $('#editForm').addEventListener('submit', saveEdit);
 $('#settingsForm').addEventListener('submit', saveSettings);
 $('#btnSettings').addEventListener('click', openSettings);
+if (window.Appli) { // appli Android : envois en attente et mise à jour
+  $('#cardAppli').hidden = false;
+  document.querySelectorAll('[data-envois]').forEach((b) => b.addEventListener('click', () => Appli.envois()));
+  window.nouvelleVersion = () => { $('#maj').hidden = false; };
+}
 $('#importFile').addEventListener('change', (e) => { if (e.target.files[0]) importFile(e.target.files[0]); });
 
 // ---------------------------------------------------------------- ajout (lien ou photos)

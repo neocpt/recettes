@@ -17,8 +17,13 @@ const store = {
   get(k, def) { try { const v = localStorage.getItem('recettes.' + k); return v == null ? def : JSON.parse(v); } catch { return def; } },
   set(k, v) { try { localStorage.setItem('recettes.' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
 };
-const cfg = () => ({ prenom: '', token: '', basiques: DEFAULT_BASICS, ...store.get('cfg', {}) });
-const saveCfg = (patch) => store.set('cfg', { ...cfg(), ...patch });
+// Dans l'appli Android, prénom et code sont gardés par l'appli (window.Appli), qui s'en sert aussi pour les partages.
+const cfg = () => ({ prenom: '', token: '', basiques: DEFAULT_BASICS, ...store.get('cfg', {}), ...(window.Appli ? JSON.parse(Appli.reglages()) : {}) });
+const saveCfg = (patch) => {
+  const { prenom, token, ...reste } = { ...cfg(), ...patch };
+  if (window.Appli) Appli.enregistrer(prenom, token);
+  store.set('cfg', window.Appli ? reste : { ...reste, prenom, token });
+};
 
 // Nettoie un code collé (espaces, retours à la ligne, « Bearer » en trop).
 const cleanToken = (t) => String(t || '').replace(/^\s*bearer\s+/i, '').replace(/\s+/g, '');

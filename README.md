@@ -33,11 +33,11 @@ Ce code permet aux téléphones d'ajouter des recettes. Il ne donne accès à ri
 3. Clique sur **Generate token** et copie le code (`github_pat_…`). Garde-le pour vous deux, ne le publie nulle part.
 
 ### 3. Android
-**L'appli, pour chercher les recettes :** ouvre <https://neocpt.github.io/recettes/> dans **Chrome** → menu ⋮ → **Installer l'appli**. Ensuite ⚙️ → ton prénom + le code d'accès.
-
-**La mini-appli, pour ajouter des recettes sans quitter Instagram ou TikTok :**
-- Elle est dans `C:\dev\RecettesShare` (sur le PC). Pour l'installer : téléphone branché en USB, puis double-clic sur `run.bat`.
-- Dans « Recettes réglages » : ton prénom + le code → **Enregistrer et vérifier**.
+**Une seule appli, « Nos recettes »** : elle affiche le site et reçoit les partages.
+- Télécharge `recettes.apk` depuis <https://github.com/neocpt/recettes/releases/latest>, ouvre-le et accepte l'installation (Android prévient que l'appli ne vient pas du Play Store).
+- ⚙️ → ton prénom + le code d'accès. Il sert pour le site et pour les partages.
+- **Mises à jour** : le site change tout seul. Quand l'appli elle-même change, une notification le dit : touche-la, puis **Installer la nouvelle version**.
+- ⚙️ → **Voir mes envois** : tout ce que tu as partagé, et ce qui attend le réseau.
 - Pour ajouter une recette, partage vers **« Ajouter aux recettes »** :
   - Instagram : ➤ → **Partager vers…**
   - TikTok : **Partager → Plus**
@@ -109,6 +109,7 @@ Les recettes déjà présentes ne sont pas ajoutées deux fois. Si vous avez enr
 - `index.html`, `app.js`, `style.css`, `common.js` : l'appli (site installable, sans dépendance).
 - `share.html` : la page qui reçoit un partage et crée une demande (issue GitHub `[recette] …`).
 - `.github/workflows/process.yml` + `scripts/process.py` : le robot. Il utilise yt-dlp, puis Gemini, puis écrit `data/recipes.json` et `img/`.
+- Appli Android : code dans `C:\dev\RecettesShare`, publiée avec `node publier.js "Ce qui change"` (clé de signature dans `C:\dev\RecettesShare-cle`, à ne pas perdre).
 - `scripts/sources.py` : lecture des pages web (fiche schema.org) et des photos (issue `[photo] …` + commentaires).
 - Tests, sans réseau : `python scripts/test_process.py`.
 - Test local d'un lien : `python scripts/process.py --url <lien> --par Néo` (avec la variable `GEMINI_API_KEY`).

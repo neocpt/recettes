@@ -213,6 +213,8 @@ dialog input:focus, dialog textarea:focus, dialog select:focus { outline: 0; bor
 }
 .file-btn input { display: none; }
 .card-group .small { margin: 0; }
+[hidden] { display: none !important; }
+.maj { display: block; width: calc(100% - 32px); margin: 8px 16px; padding: 12px; border: 0; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .photos { display: flex; flex-wrap: wrap; gap: 10px; }
 .photos:empty { display: none; }
 .photos button { position: relative; width: 74px; height: 98px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--chip); }
