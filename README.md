@@ -95,16 +95,21 @@ Les recettes déjà présentes ne sont pas ajoutées deux fois. Si vous avez enr
 - **Filtres** : temps de préparation, type de plat, qui l'a ajoutée.
 - **🎲 Au hasard** : tire une recette parmi celles affichées.
 - **Fiche recette** : ✓ = tu l'as, ✗ = il te manque. Lien vers la vidéo. Boutons Modifier, Réanalyser et Supprimer.
+- **➕ Ajouter** : une recette en photo (livre, fiche manuscrite, capture d'écran, 4 photos maximum) ou avec un lien (Marmiton, blog, Instagram, TikTok).
 - **« À compléter »** : l'IA n'a pas réussi (vidéo bloquée ou recette introuvable). Ouvre la fiche → ✏️ Modifier.
 
 ## Limites connues
 - Instagram bloque parfois le téléchargement depuis les serveurs de GitHub. La recette arrive alors « à compléter » avec son lien : il faut la remplir à la main ou réessayer plus tard.
 - Offre gratuite de Gemini : le nombre d'analyses par minute et par jour est limité (largement suffisant pour vous deux). Google peut utiliser les vidéos envoyées pour améliorer ses modèles. Ici, ce ne sont que des vidéos publiques.
+- Une photo envoyée est visible sur le dépôt public pendant l'analyse, puis effacée. Seule une photo du plat est gardée comme image de la recette, jamais une page de texte.
+- Certains sites refusent d'être lus par le robot : envoie alors une capture d'écran.
 - Le dépôt est public : la liste des recettes et vos prénoms sont visibles par quelqu'un qui tomberait dessus. Le code d'accès, lui, reste privé.
 
 ## Technique (pour plus tard)
 - `index.html`, `app.js`, `style.css`, `common.js` : l'appli (site installable, sans dépendance).
 - `share.html` : la page qui reçoit un partage et crée une demande (issue GitHub `[recette] …`).
 - `.github/workflows/process.yml` + `scripts/process.py` : le robot. Il utilise yt-dlp, puis Gemini, puis écrit `data/recipes.json` et `img/`.
+- `scripts/sources.py` : lecture des pages web (fiche schema.org) et des photos (issue `[photo] …` + commentaires).
+- Tests, sans réseau : `python scripts/test_process.py`.
 - Test local d'un lien : `python scripts/process.py --url <lien> --par Néo` (avec la variable `GEMINI_API_KEY`).
 - Seules les demandes créées avec le compte du propriétaire sont traitées. Un inconnu ne peut donc pas ajouter de recettes.
