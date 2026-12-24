@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#e8693c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
   .share { max-width: 480px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top)) 20px 30px; text-align: center; }
   .share .big { font-size: 3.2rem; }
@@ -21,13 +21,13 @@
 </head>
 <body>
 <div class="share" id="box"><div class="big">⏳</div><h1>Envoi…</h1></div>
-<script src="common.js?v=7"></script>
+<script src="common.js?v=10"></script>
 <script>
 'use strict';
 const box = document.getElementById('box');
 const p = new URLSearchParams(location.search);
 const shared = [p.get('url'), p.get('text'), p.get('title')].join(' ');
-const urls = findVideoUrls(shared);
+const urls = findLinks(shared);
 
 function show(icon, title, text, extra = '') {
   box.innerHTML = `<div class="big">${icon}</div><h1>${title}</h1><p>${text}</p>${extra}<a class="primary" href="./">Voir nos recettes</a>`;
@@ -35,7 +35,7 @@ function show(icon, title, text, extra = '') {
 
 async function send() {
   if (!urls.length) {
-    show('🤔', 'Lien non reconnu', `Je n'ai pas trouvé de lien Instagram ou TikTok dans ce partage.<br><small>${esc(shared.trim()).slice(0, 200)}</small>`);
+    show('🤔', 'Lien non reconnu', `Je n'ai pas trouvé de lien dans ce partage.<br><small>${esc(shared.trim()).slice(0, 200)}</small>`);
     return;
   }
   const c = cfg();
@@ -53,7 +53,7 @@ async function send() {
   }
   try {
     await addUrls(urls, c.prenom);
-    show('✅', 'Recette ajoutée !', "L'analyse de la vidéo prend environ 2 minutes.<br>Tu peux retourner sur Instagram/TikTok.");
+    show('✅', 'Recette ajoutée !', "L'analyse prend environ 2 minutes.<br>Tu peux fermer cette page.");
   } catch (e) {
     show('⚠️', "Pas envoyée", esc(e.message), '<p><button class="ghost" onclick="location.reload()">Réessayer</button></p>');
   }

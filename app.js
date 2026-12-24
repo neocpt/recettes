@@ -1,10 +1,10 @@
 'use strict';
-/* global REPO, API, ON_GITHUB, cfg, saveCfg, store, findVideoUrls, sendCommand, addUrls, esc, DEFAULT_BASICS */
+/* global REPO, API, ON_GITHUB, cfg, saveCfg, store, findVideoUrls, findLinks, sendCommand, addUrls, sendPhotos, MAX_PHOTOS, esc, DEFAULT_BASICS */
 
 const TYPES = ['plat', 'entrée', 'apéro', 'dessert', 'petit-déj', 'goûter', 'boisson', 'sauce', 'autre'];
 const TYPE_ICON = { plat: '🍲', 'entrée': '🥗', 'apéro': '🧀', dessert: '🍰', 'petit-déj': '🥞', 'goûter': '🍪', boisson: '🥤', sauce: '🫙', autre: '🍽️' };
 const MAX_MISSING = 2;
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 
 const $ = (s) => document.querySelector(s);
 let recipes = [];
@@ -211,23 +211,26 @@ function openRecipe(id) {
   const steps = (r.etapes || []).map((e) => `<li><span>${esc(e)}</span></li>`).join('');
   const meta = [r.temps_min ? `⏱ ${fmtTime(r.temps_min)}` : '', r.portions ? `👥 ${r.portions} pers.` : '', `${TYPE_ICON[r.type] || '🍽️'} ${esc(r.type || 'autre')}`]
     .filter(Boolean).map((m) => `<span>${m}</span>`).join('');
+  const video = /^(ig|tt)_/.test(r.id);
+  const source = !r.auteur_video ? '' : video ? ` · vidéo de ${esc(r.auteur_video)}` : ` · ${esc(r.auteur_video)}`;
+  const voir = !r.url ? '' : video ? ' : regarde la vidéo' : ' : regarde la page';
   $('#recipeBody').innerHTML = `
     <div class="d-hero">${media(r)}<button class="d-back" data-close aria-label="Retour">←</button></div>
     <div class="d-body">
       <h2>${esc(r.titre)}</h2>
       <div class="d-meta">${meta}</div>
-      <div class="d-by">Ajoutée par ${whoHtml(r)}${r.auteur_video ? ` · vidéo de ${esc(r.auteur_video)}` : ''}</div>
+      <div class="d-by">Ajoutée par ${whoHtml(r)}${source}</div>
       ${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}
       <section class="d-card"><h3>Ingrédients <small>${mine.length && needed ? `${have}/${needed} dans ton frigo` : `${(r.ingredients || []).length}`}</small></h3>
-        ${ings ? `<ul class="ings">${ings}</ul>` : '<p class="small">Aucun ingrédient enregistré : regarde la vidéo.</p>'}</section>
-      <section class="d-card"><h3>Étapes</h3>${steps ? `<ol class="steps">${steps}</ol>` : '<p class="small">Pas d\'étapes : regarde la vidéo.</p>'}</section>
+        ${ings ? `<ul class="ings">${ings}</ul>` : `<p class="small">Aucun ingrédient enregistré${voir}.</p>`}</section>
+      <section class="d-card"><h3>Étapes</h3>${steps ? `<ol class="steps">${steps}</ol>` : `<p class="small">Pas d'étapes${voir}.</p>`}</section>
       <div class="d-tools">
         <button class="ghost" data-act="edit">✏️ Modifier</button>
-        <button class="ghost" data-act="retry">🔄 Réanalyser</button>
+        ${r.url ? '<button class="ghost" data-act="retry">🔄 Réanalyser</button>' : ''}
         <button class="danger" data-act="del">🗑 Supprimer</button>
       </div>
     </div>
-    <div class="d-bar"><a href="${esc(r.url)}" target="_blank" rel="noopener">▶ Voir la vidéo</a></div>`;
+    ${/^https?:/.test(r.url) ? `<div class="d-bar"><a href="${esc(r.url)}" target="_blank" rel="noopener">${video ? '▶ Voir la vidéo' : '🔗 Voir la page'}</a></div>` : ''}`;
   $('#recipeBody').dataset.id = id;
   const d = $('#dlgRecipe');
   if (!d.open) d.showModal();
@@ -558,11 +561,51 @@ $('#editForm').addEventListener('submit', saveEdit);
 $('#settingsForm').addEventListener('submit', saveSettings);
 $('#btnSettings').addEventListener('click', openSettings);
 $('#importFile').addEventListener('change', (e) => { if (e.target.files[0]) importFile(e.target.files[0]); });
-$('#btnManual').addEventListener('click', async () => {
-  const urls = findVideoUrls($('#manualUrl').value);
-  if (!urls.length) { toast('Lien Instagram ou TikTok non reconnu'); return; }
-  if (!cfg().prenom) { toast('Indique ton prénom au-dessus'); return; }
-  try { await addUrls(urls, cfg().prenom); $('#manualUrl').value = ''; toast('Ajoutée ✓ analyse en cours'); checkPending(); } catch (err) { toast(err.message); }
+
+// ---------------------------------------------------------------- ajout (lien ou photos)
+let photos = [];
+function renderPhotos() {
+  const box = $('#photoList');
+  box.querySelectorAll('img').forEach((i) => URL.revokeObjectURL(i.src));
+  box.innerHTML = photos.map((f, i) => `<button type="button" data-i="${i}" aria-label="Retirer la photo ${i + 1}"><img src="${URL.createObjectURL(f)}" alt=""><span>✕</span></button>`).join('');
+  $('#btnPhotos').hidden = !photos.length;
+  $('#btnPhotos').textContent = photos.length > 1 ? `Envoyer les ${photos.length} photos` : 'Envoyer la photo';
+}
+async function add(btn, send) {
+  if (!cfg().prenom || !cfg().token) { toast("Indique d'abord ton prénom et ton code d'accès"); openSettings(); return; }
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Envoi…';
+  try {
+    await send();
+    $('#dlgAdd').close();
+    toast('Ajoutée ✓ analyse en cours');
+    checkPending();
+  } catch (err) { toast(err.message); }
+  btn.disabled = false;
+  btn.textContent = label;
+}
+$('#btnAdd').addEventListener('click', () => $('#dlgAdd').showModal());
+$('#linkForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const urls = findLinks($('#manualUrl').value);
+  if (!urls.length) { toast('Colle une adresse qui commence par https://'); return; }
+  add($('#btnManual'), async () => { await addUrls(urls, cfg().prenom); $('#manualUrl').value = ''; });
+});
+$('#photoFile').addEventListener('change', (e) => {
+  const all = [...photos, ...e.target.files];
+  if (all.length > MAX_PHOTOS) toast(`${MAX_PHOTOS} photos maximum par recette`);
+  photos = all.slice(0, MAX_PHOTOS);
+  e.target.value = '';
+  renderPhotos();
+});
+$('#photoList').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) { photos.splice(+b.dataset.i, 1); renderPhotos(); }
+});
+$('#btnPhotos').addEventListener('click', async () => {
+  await add($('#btnPhotos'), async () => { await sendPhotos(photos, cfg().prenom); photos = []; });
+  renderPhotos();
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });
 

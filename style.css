@@ -64,6 +64,8 @@ button { cursor: pointer; }
   flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center;
   background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
 }
+.hero-btns { display: flex; gap: 10px; }
+.round-btn.add { background: var(--accent); color: var(--accent-ink); }
 
 /* ---------- Recherche + filtres (collants) */
 .sticky {
@@ -190,8 +192,10 @@ dialog[open] { animation: up .22s ease-out; }
 .link-btn { border: 0; background: none; color: var(--accent); font-size: 1rem; padding: 6px 4px; justify-self: start; }
 .link-btn.strong { font-weight: 700; }
 dialog form { display: grid; gap: 14px; padding: 0 18px; }
-#dlgSettings > .card-group, #dlgSettings > p { margin-left: 16px; margin-right: 16px; }
+#dlgSettings > .card-group, #dlgSettings > p, #dlgAdd > .card-group { margin-left: 16px; margin-right: 16px; }
 dialog form .card-group { margin: 0 -2px; }
+#dlgAdd .sheet-head { margin: 0 0 4px; }
+dialog form.row { display: flex; gap: 10px; padding: 0; }
 .card-group { display: grid; gap: 12px; background: var(--surface); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); margin-top: 14px; }
 .card-group h3 { margin: 0; font-size: 1rem; }
 dialog label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
@@ -208,6 +212,12 @@ dialog input:focus, dialog textarea:focus, dialog select:focus { outline: 0; bor
   color: var(--accent); font-weight: 700 !important; cursor: pointer;
 }
 .file-btn input { display: none; }
+.card-group .small { margin: 0; }
+.photos { display: flex; flex-wrap: wrap; gap: 10px; }
+.photos:empty { display: none; }
+.photos button { position: relative; width: 74px; height: 98px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--chip); }
+.photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photos span { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .6); color: #fff; font-size: .8rem; }
 .groups { display: grid; gap: 8px; margin: 8px 0; }
 .groups label { display: flex; gap: 10px; align-items: center; font-weight: 500; }
 .groups input { width: 20px; height: 20px; accent-color: var(--accent); }
