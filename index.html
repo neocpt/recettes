@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header class="hero">
@@ -48,6 +48,7 @@
   </nav>
 </div>
 
+<button id="maj" class="maj" data-envois hidden>⬆️ Nouvelle version de l'appli : touche ici</button>
 <div id="pending" class="pending" hidden></div>
 <main id="results"></main>
 
@@ -103,12 +104,17 @@
     <label class="file-btn">Choisir le fichier d'export<input id="importFile" type="file" accept=".zip,.json,.html,application/zip,application/json,text/html"></label>
     <div id="importResult"></div>
   </div>
+  <div class="card-group" id="cardAppli" hidden>
+    <h3>Appli Android</h3>
+    <p class="small">Recettes partagées, envois en attente et mise à jour de l'appli.</p>
+    <button type="button" class="btn" data-envois>Voir mes envois</button>
+  </div>
   <p class="small center" id="appVer"></p>
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="common.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="common.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
