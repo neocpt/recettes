@@ -84,7 +84,8 @@ class Robot(unittest.TestCase):
         elif method == "PATCH":
             self.issues[int(bouts[0])]["state"] = json["state"]
         elif not bouts:
-            return [i for i in self.issues.values() if i["state"] == "open"]
+            return [{**i, "comments": len(self.comments.get(i["number"], []))} for i in self.issues.values()
+                    if params["state"] in ("all", i["state"])]
         elif len(bouts) == 1:
             return self.issues[int(bouts[0])]
         else:
@@ -161,6 +162,19 @@ class Robot(unittest.TestCase):
         self.assertEqual(self.lancer(), [])
         self.assertTrue(self.comments[n])
         self.assertEqual(self.issues[n + 1]["state"], "open")
+
+    def test_envoi_coupe_nettoye(self):
+        vieux, ferme, recent = (self.issue("[photo] données", "x", date=d) for d in
+                                ("2020-01-01T00:00:00Z", "2020-01-01T00:00:00Z", "2099-01-01T00:00:00Z"))
+        self.issues[ferme]["state"] = "closed"
+        self.reponse = p.Transient("quota")
+        attendu = self.photo([jpeg("blue")])
+        self.issues[attendu]["created_at"] = "2020-01-01T00:00:00Z"
+        for n in (vieux, ferme, recent):
+            self.comments[n] = [{"id": n * 1000, "body": "photo 1/1 1/2\nAAAA", "user": MOI}]
+        self.lancer()
+        self.assertEqual([bool(self.comments[n]) for n in (vieux, ferme, recent, attendu)], [False, False, True, True])
+        self.assertEqual(self.issues[vieux]["state"], "closed")
 
     def test_photo_incomplete_reste_visible(self):
         n = self.photo([jpeg("blue")])

@@ -609,6 +609,20 @@ def delete_photos(repo: str, source: int) -> None:
     gh("PATCH", f"/repos/{repo}/issues/{source}", json={"state": "closed"})
 
 
+def clean_leftovers(repo: str) -> None:
+    """Efface les bouts de photos dont l'envoi a été coupé (plus d'une heure, et aucune demande ne les attend)."""
+    issues = [i for i in gh("GET", f"/repos/{repo}/issues", params={"state": "all", "sort": "updated", "per_page": 100})
+              if i["user"]["login"].lower() == repo.split("/")[0].lower()]
+    waiting = {parse_command(i["body"]).get("source") for i in issues
+               if i["state"] == "open" and i["title"].lower().startswith("[recette]")}
+    limit = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for i in issues:
+        if (i["title"].startswith("[photo]") and (i["state"] == "open" or i["comments"])
+                and i["number"] not in waiting and i["created_at"] < limit):
+            log(f"#{i['number']} : reste d'un envoi coupé, effacé")
+            delete_photos(repo, i["number"])
+
+
 def close_issues() -> int:
     repo = os.environ["GITHUB_REPOSITORY"]
     if not DONE_FILE.exists():
@@ -619,6 +633,7 @@ def close_issues() -> int:
         if d.get("source"):
             delete_photos(repo, int(d["source"]))
     DONE_FILE.unlink()
+    clean_leftovers(repo)
     return 0
 
 
