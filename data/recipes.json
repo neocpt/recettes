@@ -1,5 +1,59 @@
 [
  {
+  "id": "ph_652783cf22bd",
+  "url": "",
+  "plateforme": "photo",
+  "par": [
+   "Néo"
+  ],
+  "ajoute_le": "2026-12-24T00:27:28Z",
+  "titre": "Mug cake à la compote de pommes et cannelle",
+  "auteur_video": "",
+  "temps_min": 5,
+  "type": "goûter",
+  "portions": 1,
+  "ingredients": [
+   {
+    "nom": "4 c. à soupe de farine",
+    "base": "farine"
+   },
+   {
+    "nom": "1/4 c. à café de levure chimique",
+    "base": "levure chimique"
+   },
+   {
+    "nom": "2 c. à soupe de sucre",
+    "base": "sucre"
+   },
+   {
+    "nom": "1 pincée de sel",
+    "base": "sel"
+   },
+   {
+    "nom": "1/4 c. à café de cannelle",
+    "base": "cannelle"
+   },
+   {
+    "nom": "3 c. à soupe de compote de pommes",
+    "base": "compote de pomme"
+   },
+   {
+    "nom": "1/2 c. à soupe d'huile",
+    "base": "huile"
+   }
+  ],
+  "etapes": [
+   "Mélanger la farine, la levure chimique, le sucre, le sel et la cannelle dans une tasse.",
+   "Ajouter la compote de pommes et l'huile, puis mélanger jusqu'à obtenir une pâte homogène.",
+   "Cuire au micro-ondes à puissance maximale pendant 1 min 30 à 2 minutes.",
+   "Laisser reposer 1 minute avant de déguster."
+  ],
+  "image": null,
+  "statut": "ok",
+  "source_extraction": "photo",
+  "note": ""
+ },
+ {
   "id": "ig_DgGEWm0xBAq",
   "url": "https://www.instagram.com/reel/DgGEWm0xBAq/",
   "plateforme": "instagram",
