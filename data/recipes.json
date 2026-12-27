@@ -1,5 +1,96 @@
 [
  {
+  "id": "ig_DhcaNZ3RPC2",
+  "url": "https://www.instagram.com/reel/DhcaNZ3RPC2/",
+  "plateforme": "instagram",
+  "par": [
+   "Néo"
+  ],
+  "ajoute_le": "2026-12-27T12:08:36Z",
+  "titre": "8 recettes de la flemme",
+  "auteur_video": "Le Routin",
+  "temps_min": null,
+  "type": "autre",
+  "portions": null,
+  "ingredients": [],
+  "etapes": [],
+  "image": "img/ig_DhcaNZ3RPC2.jpg",
+  "statut": "a_completer",
+  "source_extraction": "video",
+  "note": "L'IA pense que ce n'est pas une recette."
+ },
+ {
+  "id": "ig_DhBGWG1BabE",
+  "url": "https://www.instagram.com/reel/DhBGWG1BabE/",
+  "plateforme": "instagram",
+  "par": [
+   "Néo"
+  ],
+  "ajoute_le": "2026-12-27T12:08:36Z",
+  "titre": "Saumon fumé végétal aux carottes",
+  "auteur_video": "Thibaut Spiwack",
+  "temps_min": 70,
+  "type": "apéro",
+  "portions": 4,
+  "ingredients": [
+   {
+    "nom": "4 carottes moyennes",
+    "base": "carotte"
+   },
+   {
+    "nom": "Gros sel (pour la croûte)",
+    "base": "gros sel"
+   },
+   {
+    "nom": "180 g d'huile d'olive",
+    "base": "huile d'olive"
+   },
+   {
+    "nom": "60 g de vinaigre de riz",
+    "base": "vinaigre de riz"
+   },
+   {
+    "nom": "20 g de paprika fumé",
+    "base": "paprika fumé"
+   },
+   {
+    "nom": "Jus de 1 citron",
+    "base": "citron"
+   },
+   {
+    "nom": "2 g de poivre",
+    "base": "poivre"
+   },
+   {
+    "nom": "Blinis",
+    "base": "blini"
+   },
+   {
+    "nom": "Crème végétale",
+    "base": "crème végétale"
+   },
+   {
+    "nom": "Aneth frais",
+    "base": "aneth"
+   }
+  ],
+  "etapes": [
+   "Humidifier le gros sel avec un peu d'eau pour former une pâte à sel.",
+   "Déposer une couche de sel dans un plat, y déposer les carottes entières et recouvrir totalement de sel.",
+   "Enfourner à 200 °C pendant 50 minutes.",
+   "Casser la croûte de sel, retirer les carottes et brosser l'excédent de sel.",
+   "Préparer la marinade en mélangeant l'huile d'olive, le vinaigre de riz, le paprika fumé, le jus de citron et le poivre.",
+   "Déposer les carottes dans la marinade et laisser reposer (idéalement toute la nuit).",
+   "Trancher les carottes finement dans le sens de la longueur façon saumon fumé.",
+   "Mélanger la crème végétale avec de l'aneth et un peu de citron, puis en tartiner les blinis.",
+   "Disposer les tranches de carotte marinée sur les blinis et ajouter un brin d'aneth."
+  ],
+  "image": "img/ig_DhBGWG1BabE.jpg",
+  "statut": "ok",
+  "source_extraction": "video",
+  "note": ""
+ },
+ {
   "id": "ph_652783cf22bd",
   "url": "",
   "plateforme": "photo",
