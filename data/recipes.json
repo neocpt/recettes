@@ -1,5 +1,76 @@
 [
  {
+  "id": "ig_Dgq0QcsNWFU",
+  "url": "https://www.instagram.com/reel/Dgq0QcsNWFU/",
+  "plateforme": "instagram",
+  "par": [
+   "Néo"
+  ],
+  "ajoute_le": "2026-12-28T18:35:25Z",
+  "titre": "Trempette de pain aux tomates, basilic et balsamique",
+  "auteur_video": "ayselshares",
+  "temps_min": 10,
+  "type": "apéro",
+  "portions": 4,
+  "ingredients": [
+   {
+    "nom": "Huile d'olive vierge extra",
+    "base": "huile d'olive"
+   },
+   {
+    "nom": "Vinaigre balsamique",
+    "base": "vinaigre balsamique"
+   },
+   {
+    "nom": "1 à 2 tomates pelées et coupées en petits dés",
+    "base": "tomate"
+   },
+   {
+    "nom": "1 petite échalote rouge (ou oignon rouge) finement émincée",
+    "base": "échalote"
+   },
+   {
+    "nom": "Quelques brins de basilic frais ciselé",
+    "base": "basilic"
+   },
+   {
+    "nom": "1 à 2 gousses d'ail pressées",
+    "base": "ail"
+   },
+   {
+    "nom": "Zeste de citron râpé",
+    "base": "citron"
+   },
+   {
+    "nom": "Flocons de piment rouge",
+    "base": "piment"
+   },
+   {
+    "nom": "Sel et poivre noir",
+    "base": "sel"
+   },
+   {
+    "nom": "Parmesan fraîchement râpé",
+    "base": "parmesan"
+   },
+   {
+    "nom": "Pain baguette chaud ou toasté pour servir",
+    "base": "baguette"
+   }
+  ],
+  "etapes": [
+   "Dans une assiette creuse, verser un fond d'huile d'olive et de vinaigre balsamique.",
+   "Ajouter les dés de tomates, l'échalote émincée, le basilic frais ciselé et l'ail pressé.",
+   "Râper un peu de zeste de citron sur le dessus, puis assaisonner avec les flocons de piment, le sel et le poivre.",
+   "Râper généreusement du parmesan sur l'ensemble.",
+   "Mélanger le tout avec un morceau de pain chaud et déguster en trempette."
+  ],
+  "image": "img/ig_Dgq0QcsNWFU.jpg",
+  "statut": "ok",
+  "source_extraction": "video",
+  "note": ""
+ },
+ {
   "id": "ig_DhcaNZ3RPC2",
   "url": "https://www.instagram.com/reel/DhcaNZ3RPC2/",
   "plateforme": "instagram",
