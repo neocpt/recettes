@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header class="hero">
@@ -61,11 +61,17 @@
 <dialog id="dlgEdit" class="sheet">
   <form id="editForm" method="dialog">
     <div class="sheet-head"><button type="button" class="link-btn" data-close>Annuler</button><h2>Modifier</h2><button type="submit" class="link-btn strong">OK</button></div>
-    <label>Titre <input name="titre" required></label>
+    <div id="editPhoto" class="e-photo"></div>
+    <div class="row">
+      <label class="file-btn"><span id="editPhotoLabel">Changer la photo</span><input id="editFile" type="file" accept="image/*"></label>
+      <button id="btnNoPhoto" type="button" class="danger">Retirer</button>
+    </div>
+    <label>Titre <input name="titre" required maxlength="120"></label>
     <div class="row">
       <label>Temps (min) <input name="temps_min" type="number" min="0" inputmode="numeric"></label>
-      <label>Type <select name="type"></select></label>
+      <label>Personnes <input name="portions" type="number" min="1" inputmode="numeric"></label>
     </div>
+    <label>Type <select name="type"></select></label>
     <label>Ingrédients <small>un par ligne</small><textarea name="ingredients" rows="8"></textarea></label>
     <label>Étapes <small>une par ligne</small><textarea name="etapes" rows="8"></textarea></label>
   </form>
@@ -114,7 +120,7 @@
 
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="common.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="common.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

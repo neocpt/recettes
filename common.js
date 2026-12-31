@@ -77,10 +77,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const MAX_PHOTOS = 4;
 const PART = 60000;
 
-async function photoToBase64(file) {
+async function photoToBase64(file, max = 1600, qualite = 0.65) {
   let img;
   try { img = await createImageBitmap(file); } catch { throw new Error('Cette image ne peut pas être lue (essaie en JPG)'); }
-  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const k = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
   c.width = Math.round(img.width * k);
   c.height = Math.round(img.height * k);
@@ -88,7 +88,7 @@ async function photoToBase64(file) {
   x.fillStyle = '#fff'; // fond des PNG transparents
   x.fillRect(0, 0, c.width, c.height);
   x.drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.65).split(',')[1];
+  return c.toDataURL('image/jpeg', qualite).split(',')[1];
 }
 
 // Les photos vont dans une demande « [photo] » que le robot ignore ; la vraie demande part
@@ -96,6 +96,10 @@ async function photoToBase64(file) {
 async function sendPhotos(files, par) {
   const photos = [];
   for (const f of files) photos.push(await photoToBase64(f));
+  return sendWithPhotos(photos, 'photo', { action: 'photo', par });
+}
+
+async function sendWithPhotos(photos, title, cmd) {
   const { number } = await callApi('POST', '/issues', { title: '[photo] données', body: 'Photos en attente de lecture.' });
   try {
     for (const [i, data] of photos.entries()) {
@@ -104,7 +108,7 @@ async function sendPhotos(files, par) {
         await callApi('POST', `/issues/${number}/comments`, { body: `photo ${i + 1}/${photos.length} ${j + 1}/${total}\n${data.slice(j * PART, (j + 1) * PART)}` });
       }
     }
-    return await sendCommand('photo', JSON.stringify({ action: 'photo', par, source: number }));
+    return await sendCommand(title, JSON.stringify({ ...cmd, source: number }));
   } catch (e) {
     callApi('PATCH', `/issues/${number}`, { state: 'closed' }).catch(() => {});
     throw e;

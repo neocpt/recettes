@@ -153,19 +153,28 @@ def fetch_video(url: str, workdir: Path) -> tuple[dict, Path | None]:
         return {}, None
 
 
-def write_thumbnail(content: bytes, rid: str) -> str:
+def write_thumbnail(content: bytes, name: str, size: tuple[int, int] = (480, 720)) -> str:
     IMG_DIR.mkdir(exist_ok=True)
-    out = IMG_DIR / f"{rid}.jpg"
+    out = IMG_DIR / f"{name}.jpg"
     try:
         from io import BytesIO
         from PIL import Image
 
         im = Image.open(BytesIO(content)).convert("RGB")
-        im.thumbnail((480, 720))
+        im.thumbnail(size)
         im.save(out, "JPEG", quality=78, optimize=True)
     except Exception:  # noqa: BLE001 - Pillow absent ou format exotique
         out.write_bytes(content)
-    return f"img/{rid}.jpg"
+    return f"img/{name}.jpg"
+
+
+def change_image(r: dict, content: bytes | None) -> None:
+    """Photo choisie à la main (None = retirée). Nouveau nom à chaque fois, sinon les téléphones gardent l'ancienne."""
+    old = r.get("image")
+    r["image"] = write_thumbnail(content, f"{r['id']}-{hashlib.sha1(content).hexdigest()[:8]}", (960, 1200)) if content else None
+    if old and old != r["image"]:
+        OLD_IMAGES.add(old)
+        (ROOT / old).unlink(missing_ok=True)
 
 
 def save_thumbnail(src: str, rid: str) -> str | None:
@@ -414,6 +423,7 @@ def fetch_photos(source: int, workdir: Path) -> list[Path]:
 CHECKPOINT_EVERY = 3
 TOUCHED: set[str] = set()   # recettes ajoutées/modifiées pendant ce run
 DELETED: set[str] = set()   # recettes supprimées pendant ce run
+OLD_IMAGES: set[str] = set()  # photos remplacées ou supprimées pendant ce run
 _since_publish = 0
 
 
@@ -442,8 +452,8 @@ def publish(recipes: list[dict]) -> None:
         save_recipes(recipes)
         paths = ["data/recipes.json"] + [r["image"] for r in mine.values() if r.get("image") and (ROOT / r["image"]).exists()]
         _git("add", "--", *paths)
-        for rid in DELETED:
-            _git("rm", "-q", "--cached", "--ignore-unmatch", f"img/{rid}.jpg")
+        for old in OLD_IMAGES - {r.get("image") for r in recipes}:
+            _git("rm", "-q", "--cached", "--ignore-unmatch", "--", old)
         if _git("diff", "--cached", "--quiet").returncode == 0:
             return
         _git("commit", "-q", "-m", "Recettes mises à jour")
@@ -518,9 +528,22 @@ def apply_command(cmd: dict, recipes: list[dict], key: str | None, now: str) -> 
     elif action == "modif":
         r = by_id.get(cmd.get("id"))
         if r:
+            data, note = cmd.get("data") or {}, ""
+            if cmd.get("source"):
+                try:
+                    with tempfile.TemporaryDirectory() as tmp:
+                        change_image(r, fetch_photos(int(cmd["source"]), Path(tmp))[0].read_bytes())
+                except requests.RequestException as e:
+                    raise Transient(f"photo injoignable : {str(e)[:150]}")
+                except (RuntimeError, ValueError):  # le reste de la modification est gardé
+                    note = "La nouvelle photo n'est pas arrivée en entier : renvoie-la."
+            elif "image" in data and data["image"] is None:
+                change_image(r, None)
             allowed = {"titre", "temps_min", "type", "portions", "ingredients", "etapes", "par"}
-            r.update({k: v for k, v in (cmd.get("data") or {}).items() if k in allowed})
-            r["statut"], r["note"], r["source_extraction"] = "ok", "", "manuel"
+            r.update({k: v for k, v in data.items() if k in allowed})
+            r["statut"], r["note"], r["source_extraction"] = "ok", note, "manuel"
+            if isinstance(cmd.get("v"), int):  # les applis savent ainsi que leur modification est en ligne
+                r["version"] = cmd["v"]
             TOUCHED.add(r["id"])
             out.append(f"modifiée : {r['titre']}")
     elif action == "suppr":
@@ -530,13 +553,16 @@ def apply_command(cmd: dict, recipes: list[dict], key: str | None, now: str) -> 
             DELETED.add(r["id"])
             TOUCHED.discard(r["id"])
             if r.get("image"):
-                (ROOT / r["image"]).unlink(missing_ok=True)
+                change_image(r, None)
             out.append(f"supprimée : {r['titre']}")
     elif action == "reessayer":
         r = by_id.get(cmd.get("id"))
         if r and r["url"]:  # une photo n'est pas gardée : rien à réanalyser
             log(f" → (réessai) {r['url']}")
+            image = r.get("image")
             r.update(extract(r["url"], r["id"], key))
+            if image and image != f"img/{r['id']}.jpg":
+                r["image"] = image  # photo choisie à la main : on la garde
             TOUCHED.add(r["id"])
             out.append(f"réanalysée : {r['titre']} {r['note']}".strip())
     else:

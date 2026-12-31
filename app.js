@@ -1,10 +1,10 @@
 'use strict';
-/* global REPO, API, ON_GITHUB, cfg, saveCfg, store, findVideoUrls, findLinks, sendCommand, addUrls, sendPhotos, MAX_PHOTOS, esc, DEFAULT_BASICS */
+/* global REPO, API, ON_GITHUB, cfg, saveCfg, store, findVideoUrls, findLinks, sendCommand, addUrls, sendPhotos, sendWithPhotos, photoToBase64, MAX_PHOTOS, esc, DEFAULT_BASICS */
 
 const TYPES = ['plat', 'entrée', 'apéro', 'dessert', 'petit-déj', 'goûter', 'boisson', 'sauce', 'autre'];
 const TYPE_ICON = { plat: '🍲', 'entrée': '🥗', 'apéro': '🧀', dessert: '🍰', 'petit-déj': '🥞', 'goûter': '🍪', boisson: '🥤', sauce: '🫙', autre: '🍽️' };
 const MAX_MISSING = 2;
-const APP_VERSION = 11;
+const APP_VERSION = 12;
 
 const $ = (s) => document.querySelector(s);
 let recipes = [];
@@ -33,11 +33,11 @@ function score(r, mineKeys, basics) {
 }
 
 // Nom d'ingrédient « générique » à partir d'une ligne tapée à la main (« 2 blancs de poulet » → « blancs de poulet »)
-const UNITS = String.raw`g|gr|grammes?|kg|mg|ml|cl|dl|l|litres?|c\.? ?[àa] ?[sc]\.?|cas|cac|cs|cc|cuill[eè]res?(?: [àa] (?:soupe|caf[ée]))?|pinc[ée]es?|tasses?|verres?|sachets?|bo[iî]tes?|tranches?|gousses?|brins?|feuilles?|poign[ée]es?|morceaux?|filets?|pots?|bottes?|branches?|cubes?|zestes?|bouquets?`;
+const UNITS = String.raw`g|gr|grammes?|kg|mg|ml|cl|dl|l|litres?|c\.? ?[àa] ?(?:soupe|caf[ée]|[sc])\.?|cas|cac|cs|cc|cuill[eè]res?(?: [àa] (?:soupe|caf[ée]))?|pinc[ée]es?|tasses?|verres?|sachets?|bo[iî]tes?|tranches?|gousses?|brins?|feuilles?|poign[ée]es?|morceaux?|filets?|pots?|bottes?|branches?|cubes?|zestes?|bouquets?`;
 function baseOf(line) {
   let s = line.toLowerCase().replace(/\(.*?\)/g, ' ').split(/[,:]/)[0];
   s = s.replace(/^[\s\d.,/½¼¾⅓⅔x×-]+/, '');
-  s = s.replace(new RegExp(`^(?:${UNITS})\\b\\.?\\s*`, 'i'), '');
+  s = s.replace(new RegExp(`^(?:${UNITS})(?![a-zà-ÿ0-9])\\.?\\s*`, 'i'), '');
   s = s.replace(/^(?:de la |de l'|de l’|de |d'|d’|du |des |la |le |les |l'|l’|un |une )/, '');
   return s.trim() || line.trim().toLowerCase();
 }
@@ -61,10 +61,24 @@ async function loadData(fromPoll = false) {
       if (r.ok) data = await r.json();
     } catch { /* hors ligne */ }
   }
-  if (Array.isArray(data)) { recipes = data; store.set('cache', data); } else recipes = store.get('cache', []);
+  if (Array.isArray(data)) store.set('cache', data); else data = store.get('cache', []);
+  recipes = withEdits(data);
   renderFilters();
   render();
   if (!fromPoll) checkPending();
+}
+
+// Le robot met ≈ 2 min à publier une modification : en attendant, ce téléphone affiche déjà la nouvelle version.
+const EDIT_MAX = 2 * 3600e3;
+function withEdits(list) {
+  const edits = store.get('modifs', {});
+  for (const [id, e] of Object.entries(edits)) {
+    const r = list.find((x) => x.id === id);
+    if (r && (r.version || 0) < e.v && Date.now() - e.v > EDIT_MAX) toast(`La modification de « ${r.titre} » n'est pas passée, refais-la`);
+    if (!r || (r.version || 0) >= e.v || Date.now() - e.v > EDIT_MAX) delete edits[id];
+  }
+  store.set('modifs', edits);
+  return list.map((r) => (edits[r.id] ? { ...r, ...edits[r.id].data, photo: edits[r.id].photo, statut: 'ok', note: '' } : r));
 }
 
 async function checkPending() {
@@ -129,6 +143,7 @@ function filtered() {
 // ---------------------------------------------------------------- affichage
 function media(r, cls = '') {
   const icon = TYPE_ICON[r.type] || '🍽️';
+  if (r.photo) return `<img src="${esc(r.photo)}" alt="">`; // photo tout juste changée, pas encore en ligne
   if (!r.image) return `<div class="ph ${cls}">${icon}</div>`;
   const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/main/${esc(r.image)}`;
   return `<img src="${esc(r.image)}" alt="" loading="lazy" onerror="if(this.dataset.f){this.outerHTML='<div class=&quot;ph&quot;>${icon}</div>'}else{this.dataset.f=1;this.src='${raw}'}">`;
@@ -215,7 +230,7 @@ function openRecipe(id) {
   const source = !r.auteur_video ? '' : video ? ` · vidéo de ${esc(r.auteur_video)}` : ` · ${esc(r.auteur_video)}`;
   const voir = !r.url ? '' : video ? ' : regarde la vidéo' : ' : regarde la page';
   $('#recipeBody').innerHTML = `
-    <div class="d-hero">${media(r)}<button class="d-back" data-close aria-label="Retour">←</button></div>
+    <div class="d-hero">${media(r)}<button class="d-back" data-close aria-label="Retour">←</button><button class="d-edit" data-act="edit">✏️ Modifier</button></div>
     <div class="d-body">
       <h2>${esc(r.titre)}</h2>
       <div class="d-meta">${meta}</div>
@@ -225,7 +240,6 @@ function openRecipe(id) {
         ${ings ? `<ul class="ings">${ings}</ul>` : `<p class="small">Aucun ingrédient enregistré${voir}.</p>`}</section>
       <section class="d-card"><h3>Étapes</h3>${steps ? `<ol class="steps">${steps}</ol>` : `<p class="small">Pas d'étapes${voir}.</p>`}</section>
       <div class="d-tools">
-        <button class="ghost" data-act="edit">✏️ Modifier</button>
         ${r.url ? '<button class="ghost" data-act="retry">🔄 Réanalyser</button>' : ''}
         <button class="danger" data-act="del">🗑 Supprimer</button>
       </div>
@@ -244,6 +258,7 @@ async function recipeAction(act) {
   try {
     if (act === 'edit') return openEdit(r);
     if (act === 'retry') {
+      if (!confirm('Le robot va réécrire la recette. Ce que vous avez corrigé à la main sera remplacé, sauf la photo.')) return;
       await sendCommand(`réanalyse ${r.titre}`, JSON.stringify({ action: 'reessayer', id }));
       toast('Réanalyse lancée, résultat dans ≈ 2 min');
     }
@@ -260,16 +275,28 @@ async function recipeAction(act) {
   } catch (e) { toast(e.message); }
 }
 
+let newPhoto; // photo de la fiche en cours de modification : undefined = inchangée, null = retirée, sinon base64
+function showEditPhoto(r) {
+  const shown = newPhoto ? { ...r, photo: `data:image/jpeg;base64,${newPhoto}` } : newPhoto === null ? { ...r, photo: '', image: null } : r;
+  $('#editPhoto').innerHTML = media(shown);
+  $('#btnNoPhoto').hidden = !(shown.photo || shown.image);
+  $('#editPhotoLabel').textContent = $('#btnNoPhoto').hidden ? 'Ajouter une photo' : 'Changer la photo';
+}
+
 function openEdit(r) {
   const f = $('#editForm');
+  newPhoto = undefined;
+  showEditPhoto(r);
   f.type.innerHTML = TYPES.map((t) => `<option>${esc(t)}</option>`).join('');
   f.titre.value = r.titre || '';
   f.temps_min.value = r.temps_min ?? '';
+  f.portions.value = r.portions ?? '';
   f.type.value = TYPES.includes(r.type) ? r.type : 'autre';
   f.ingredients.value = (r.ingredients || []).map((i) => i.nom).join('\n');
   f.etapes.value = (r.etapes || []).join('\n');
   f.dataset.id = r.id;
   $('#dlgEdit').showModal();
+  $('#dlgEdit').scrollTop = 0;
 }
 
 async function saveEdit(e) {
@@ -281,21 +308,35 @@ async function saveEdit(e) {
   const data = {
     titre: f.titre.value.trim(),
     temps_min: f.temps_min.value ? parseInt(f.temps_min.value, 10) : null,
+    portions: f.portions.value ? parseInt(f.portions.value, 10) : null,
     type: f.type.value,
     ingredients: f.ingredients.value.split('\n').map((l) => l.trim()).filter(Boolean)
       .map((nom) => ({ nom, base: old.get(nom) || baseOf(nom) })),
     etapes: f.etapes.value.split('\n').map((l) => l.trim()).filter(Boolean),
   };
+  if (newPhoto === null) data.image = null;
+  const photo = newPhoto;
+  const ok = f.querySelector('[type=submit]');
+  ok.disabled = true;
+  ok.textContent = 'Envoi…';
   try {
-    await sendCommand(`modif ${data.titre}`, JSON.stringify({ action: 'modif', id: r.id, data }));
-    Object.assign(r, data, { statut: 'ok', note: '' });
+    const v = Date.now();
+    const cmd = { action: 'modif', id: r.id, v, data };
+    if (photo) await sendWithPhotos([photo], `modif ${data.titre}`, cmd);
+    else await sendCommand(`modif ${data.titre}`, JSON.stringify(cmd));
+    const local = photo ? `data:image/jpeg;base64,${photo}` : photo === null ? '' : r.photo;
+    const edits = store.get('modifs', {});
+    store.set('modifs', { ...edits, [r.id]: { v, data: { ...edits[r.id]?.data, ...data }, photo: local } });
+    recipes = recipes.map((x) => (x.id === r.id ? { ...x, ...data, photo: local, statut: 'ok', note: '' } : x));
     $('#dlgEdit').close();
     renderFilters();
     render();
     openRecipe(r.id);
-    toast('Modifications envoyées ✓');
+    toast('Enregistré ✓ visible partout dans ≈ 2 min');
     checkPending();
   } catch (err) { toast(err.message); }
+  ok.disabled = false;
+  ok.textContent = 'OK';
 }
 
 // ---------------------------------------------------------------- réglages / import
@@ -558,6 +599,17 @@ document.querySelectorAll('dialog').forEach((d) => {
   d.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || e.target === d) d.close(); });
 });
 $('#editForm').addEventListener('submit', saveEdit);
+$('#editFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  const r = recipes.find((x) => x.id === $('#editForm').dataset.id);
+  if (!file || !r) return;
+  try { newPhoto = await photoToBase64(file, 1200, 0.75); showEditPhoto(r); } catch (err) { toast(err.message); }
+});
+$('#btnNoPhoto').addEventListener('click', () => {
+  newPhoto = null;
+  showEditPhoto(recipes.find((x) => x.id === $('#editForm').dataset.id));
+});
 $('#settingsForm').addEventListener('submit', saveSettings);
 $('#btnSettings').addEventListener('click', openSettings);
 if (window.Appli) { // appli Android : envois en attente et mise à jour
