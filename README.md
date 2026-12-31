@@ -33,11 +33,11 @@ Ce code permet aux téléphones d'ajouter des recettes. Il ne donne accès à ri
 3. Clique sur **Generate token** et copie le code (`github_pat_…`). Garde-le pour vous deux, ne le publie nulle part.
 
 ### 3. Android
-**Une seule appli, « Nos recettes »** : elle affiche le site et reçoit les partages.
+**Une appli sans icône** : elle ajoute « Ajouter aux recettes » au menu Partager. Les recettes se regardent dans **Nos listes**.
 - Télécharge `recettes.apk` depuis <https://github.com/neocpt/recettes/releases/latest>, ouvre-le et accepte l'installation (Android prévient que l'appli ne vient pas du Play Store).
-- ⚙️ → ton prénom + le code d'accès. Il sert pour le site et pour les partages.
-- **Mises à jour** : le site change tout seul. Quand l'appli elle-même change, une notification le dit : touche-la, puis **Installer la nouvelle version**.
-- ⚙️ → **Voir mes envois** : tout ce que tu as partagé, et ce qui attend le réseau.
+- Au premier partage, elle demande ton prénom + le code d'accès.
+- **Mises à jour** : une notification le dit : touche-la, puis **Installer la nouvelle version**.
+- **Mes envois** (tout ce que tu as partagé, code d'accès, mise à jour) : dans Nos listes → Nos recettes → **+** → **Voir mes partages Insta et TikTok**.
 - Pour ajouter une recette, partage vers **« Ajouter aux recettes »** :
   - Instagram : ➤ → **Partager vers…**
   - TikTok : **Partager → Plus**
